@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Becoming A Butterfly – Online Activity</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A6%8B%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,500&family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -160,7 +161,7 @@ var armed=false;$('#clear').onclick=function(){if(!armed){armed=true;$('#clear')
 ins.forEach(function(i){i.value=''});save();$('#out').hidden=true;armed=false;$('#clear').textContent='Clear all';$('#sv').textContent='Cleared.'};
 
 var dl=null;
-if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dl=d;if(!d)$('#finish').hidden=true},function(){$('#finish').hidden=true})}else{$('#finish').hidden=true}
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dl=d},function(){})}
 function clean(t){return String(t).normalize('NFC').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\u0000-\u00ff]/g,'?')}
 function buildPdf(){
 var J=window.jspdf.jsPDF,d=new J({unit:'pt',format:'a4'}),W=595,H=842,M=44,CW=W-2*M,y=0;
@@ -207,7 +208,7 @@ msg('Preparing your PDF…');
 var r;try{r=buildPdf()}catch(e){msg('Something went wrong making the PDF. You can still use Copy my answers.');return}
 var base=(r.name||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
 var fn='Becoming-A-Butterfly-Session-2'+(base?'-'+base:'')+'.pdf';
-if(!dl){msg('Saving a PDF is not available here. Use Copy my answers instead.');return}
+if(!dl){try{var u=URL.createObjectURL(new Blob([r.data],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('Done. Your PDF has been saved to this device.')}catch(e){msg('The PDF could not be saved here. Use Copy my answers instead.')}return}
 dl.save({filename:fn,data:r.data}).then(function(){msg('Done. Your PDF has been saved to this device.')},function(e){msg(e&&e.code==='declined'?'Not saved. Tap the button again whenever you are ready.':'The PDF could not be saved here. Use Copy my answers instead.')})};
 })();
 </script>
