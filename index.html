@@ -86,7 +86,7 @@ textarea{min-height:90px;resize:vertical}
 
 <section id="s2" hidden>
 <h2>Match the marks</h2>
-<p class="mut">Each statement describes one mark of true religion. Choose the mark it describes.</p>
+<p class="mut">Each statement connects to one or more marks or concepts below. Choose a matching button.</p>
 <div id="quiz"></div>
 <p class="score" id="score" aria-live="polite"></p>
 <div class="nxt"><button class="btn ghost" id="again">Start again</button><button class="btn" data-go="3">Next: put a religion to the test</button></div>
@@ -123,8 +123,28 @@ textarea{min-height:90px;resize:vertical}
 (function(){
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var MARKS=[['Comes from heaven','Does it come from God, or from people?'],['Reveals God’s will','Does it show what God wants, so that we can reconnect with His creation?'],['Is governed by Scripture','Is Scripture the final authority in what it teaches and does?'],['Provides a solution for disconnection','Does it show a real way to be reconnected with God?']];
-var SHORT=['Heaven','God’s will','Scripture','Solution'];
-var MATCH=[['Its origin is God, who revealed it from heaven.',0,'It comes from heaven, not from human thinking.'],['Its teachings can be tested against what the Bible says.',2,'It is governed by Scripture.'],['It gives a real way to repair the broken connection between people and God.',3,'It provides a solution for disconnection.'],['It shows what God wants for His creation.',1,'It reveals God’s will.'],['It is not a human invention or a tradition handed down by a culture.',0,'True religion does not start with people. It comes from heaven.'],['It offers hope for the disconnection people feel from God and from one another.',3,'It provides a solution for disconnection.'],['When people disagree, Scripture has the final say.',2,'Scripture is the authority that governs it.'],['It makes clear that God wants to live among His people again.',1,'That is God’s will, as in Revelation 21:3.']];
+
+// Option indices:
+// 0: Teachings from heaven
+// 1: God’s will
+// 2: Scripture
+// 3: Solution
+// 4: True religion
+// 5: Fulfilled realities
+// 6: Prophecy
+var SHORT=['Teachings from heaven','God’s will','Scripture','Solution','True religion','Fulfilled realities','Prophecy'];
+
+var MATCH=[
+  {q:'Its origin is God, who revealed it from heaven.',ans:[0],note:'Teachings from heaven (John 3:31–34).'},
+  {q:'Its teachings can be tested against what the Bible says.',ans:[2,5],note:'Scripture and fulfilled realities (Acts 17:11).'},
+  {q:'It gives a real way to repair the broken connection between people and God.',ans:[4],note:'True religion.'},
+  {q:'It shows what God wants for His creation.',ans:[1,4],note:'God’s will (and true religion can also apply).'},
+  {q:'It is not a human invention or a tradition handed down by a culture.',ans:[4,5],note:'True religion and fulfilled realities.'},
+  {q:'It offers hope for the disconnection people feel from God and from one another.',ans:[4],note:'True religion.'},
+  {q:'When people disagree, Scripture has the final say.',ans:[2,5],note:'Scripture and fulfilled realities.'},
+  {q:'It makes clear that God wants to live among His people again.',ans:[1],note:'God’s will.'}
+];
+
 var K='wb-session5',st={name:'',w:['','',''],tn:'',t:['','','',''],tnote:['','','','']};
 try{var sv=JSON.parse(localStorage.getItem(K)||'null');if(sv&&sv.t&&sv.w)st=sv}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
@@ -133,11 +153,37 @@ function msg(t){$('#msg').textContent=t||''}
 function go(n){$$('section').forEach(function(s,i){s.hidden=i!==n-1});$$('.steps button').forEach(function(b,i){b.setAttribute('aria-selected',String(i===n-1))});window.scrollTo(0,0)}
 [1,2,3,4].forEach(function(n){$('#b'+n).onclick=function(){go(n)}});$$('[data-go]').forEach(function(b){b.onclick=function(){go(+b.dataset.go)}});
 MARKS.forEach(function(m,i){var b=document.createElement('button');b.type='button';b.className='fc';b.setAttribute('aria-label','Mark '+(i+1)+': '+m[0]+'. Tap to turn over.');b.innerHTML='<div class="fi"><div class="ff"><div class="no"></div><b></b><small>Tap to turn over</small></div><div class="fb"><b>Ask yourself</b><span></span></div></div>';b.querySelector('.no').textContent=i+1;b.querySelector('.ff b').textContent=m[0];b.querySelector('.fb span').textContent=m[1];b.onclick=function(){b.classList.toggle('on')};$('#deck').appendChild(b)});
-var got=[];function tally(){var n=got.filter(function(g){return g===true}).length,a=got.filter(function(g){return g!==undefined}).length;$('#score').textContent=a?('You matched '+n+' of '+MATCH.length+'.'):''}
-function build(){var q=$('#quiz');q.innerHTML='';got=[];MATCH.forEach(function(it,i){var d=document.createElement('div');d.className='qc';var p=document.createElement('p');p.textContent='“'+it[0]+'”';var o=document.createElement('div');o.className='opts';var f=document.createElement('p');f.className='fb2';
-SHORT.forEach(function(s,k){var b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed','false');b.onclick=function(){o.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');var ok=k===it[1];got[i]=ok;f.textContent=ok?('Yes. '+it[2]):'Not quite. Look again at the four marks and try another.';tally()};o.appendChild(b)});
-d.appendChild(p);d.appendChild(o);d.appendChild(f);q.appendChild(d)});tally()}
+
+var got=[];
+function tally(){
+  var n=got.filter(function(g){return g===true}).length,a=got.filter(function(g){return g!==undefined}).length;
+  $('#score').textContent=a?('You matched '+n+' of '+MATCH.length+'.'):'';
+}
+function build(){
+  var q=$('#quiz');q.innerHTML='';got=[];
+  MATCH.forEach(function(it,i){
+    var d=document.createElement('div');d.className='qc';
+    var p=document.createElement('p');p.textContent='“'+it.q+'”';
+    var o=document.createElement('div');o.className='opts';
+    var f=document.createElement('p');f.className='fb2';
+    SHORT.forEach(function(s,k){
+      var b=document.createElement('button');b.type='button';b.textContent=s;b.setAttribute('aria-pressed','false');
+      b.onclick=function(){
+        o.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+        b.setAttribute('aria-pressed','true');
+        var ok=it.ans.indexOf(k)!==-1;
+        got[i]=ok;
+        f.textContent=ok?('Yes. '+it.note):'Not quite. Try another button.';
+        tally();
+      };
+      o.appendChild(b);
+    });
+    d.appendChild(p);d.appendChild(o);d.appendChild(f);q.appendChild(d);
+  });
+  tally();
+}
 build();$('#again').onclick=build;
+
 var CH=[['yes','Yes'],['unsure','Not sure'],['no','No']];
 MARKS.forEach(function(m,i){var d=document.createElement('div');d.className='tm';d.innerHTML='<h3><span class="no"></span><span></span></h3><p class="q"></p><div class="seg"></div><textarea maxlength="300" placeholder="What did you find? A Bible verse or a fact (optional)"></textarea>';d.querySelector('.no').textContent=i+1;d.querySelector('h3 span:last-child').textContent=m[0];d.querySelector('.q').textContent=m[1];var seg=d.querySelector('.seg'),ta=d.querySelector('textarea');ta.value=st.tnote[i]||'';ta.setAttribute('aria-label','Notes for mark '+(i+1));ta.oninput=function(){st.tnote[i]=ta.value;save()};
 CH.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[1];b.dataset.v=c[0];b.onclick=function(){st.t[i]=st.t[i]===c[0]?'':c[0];save();paint()};seg.appendChild(b)});$('#tests').appendChild(d)});
