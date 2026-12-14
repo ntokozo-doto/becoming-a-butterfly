@@ -105,8 +105,8 @@ function img(){return new Promise(function(res,rej){var s=new XMLSerializer().se
 async function build(){
 var J=window.jspdf.jsPDF,d=new J({unit:'pt',format:'a4'}),k=595.28/794,im=await img();
 d.addImage(im,'PNG',0,0,595.28,841.89);
-d.setTextColor(0);d.setDrawColor(0);d.setFont('helvetica','bold');d.setFontSize(8);d.text('BECOMING A WALKING BIBLE',21,28);d.text('JUNE CLASS',574,28,{align:'right'});d.setLineWidth(1.4);d.line(21,35,574,35);
-d.setFont('times','bold');d.setFontSize(27);d.text('My Future Tree',21,64);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text('Becoming a tree that bears fruit  ·  Luke 8:11-15',21,77);
+d.setTextColor(0);d.setDrawColor(0);d.setFont('helvetica','bold');d.setFontSize(8);d.text('BECOMING A WALKING BIBLE',21,28);d.text('MARCH CLASS',574,28,{align:'right'});d.setLineWidth(1.4);d.line(21,35,574,35);
+d.setFont('times','bold');d.setFontSize(27);d.text('My Future Tree',21,64);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text('Becoming a tree that bears fruit  ·  John 15:4-5',21,77);
 d.setFont('helvetica','bold');d.setFontSize(8);d.text('NAME',330,54);d.setFont('helvetica','normal');d.setFontSize(11);d.text(d.splitTextToSize(clean(st.name),190)[0]||'',357,53);d.setLineWidth(.6);d.line(355,56,574,56);
 d.setFont('helvetica','bold');d.setFontSize(8);d.text('DATE',330,72);d.setFont('helvetica','normal');d.setFontSize(11);d.text(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),357,71);d.line(355,74,574,74);
 GEO.forEach(function(r,i){var ew=r[2]*k,eh=r[3]*k,cx=(r[0]+r[2]/2)*k,cy=(r[1]+r[3]/2)*k,w=ew*.7,nm=clean(st.p[i].n),lc=clean(st.p[i].l);
